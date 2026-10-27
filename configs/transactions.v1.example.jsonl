@@ -1,0 +1,4 @@
+{"schema_version":1,"transaction_id":"small","src":0,"dst":2,"qp_id":"q0","size_bytes":4096,"release_time_ns":0,"request_id":"r0"}
+{"schema_version":1,"transaction_id":"large","src":0,"dst":2,"qp_id":"q0","size_bytes":1048576,"release_time_ns":0,"request_id":"r1"}
+{"schema_version":1,"transaction_id":"incast","src":1,"dst":2,"qp_id":"q1","size_bytes":1048576,"release_time_ns":0,"request_id":"r2"}
+{"schema_version":1,"transaction_id":"dependent","src":2,"dst":3,"qp_id":"q2","size_bytes":4096,"release_time_ns":1000,"dependencies":["large"],"request_id":"r1"}

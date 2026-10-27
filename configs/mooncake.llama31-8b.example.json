@@ -1,0 +1,16 @@
+{
+  "model": {
+    "name": "Llama-3.1-8B-BF16",
+    "layers": 32,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "bytes_per_element": 2
+  },
+  "prefill_nodes": [0, 1],
+  "decode_nodes": [2, 3],
+  "qps_per_pair": 1,
+  "prefill_fixed_ns": 0,
+  "prefill_ns_per_token": 10000,
+  "arrival_time_scale": "1",
+  "normalize_start": true
+}

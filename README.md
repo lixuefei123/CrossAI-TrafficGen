@@ -39,7 +39,21 @@ pytest
 
 ## Status
 
-Early scaffold. The common event schema and trace adapters are being developed; simulator-specific export and validated trace integrations are not yet implemented.
+The [logical transaction interface v1](docs/transaction-interface.md) defines
+the shared boundary for inference, training and cloud workload generators and
+a future STORM ns-3 loader. A synthetic integration fixture is available at
+`configs/transactions.v1.example.jsonl`; it is not an executable ns-3 workload
+until the corresponding simulator adapter is implemented.
+
+Mooncake FAST'25 JSONL requests can now be converted to modeled full-KV
+transactions using `python -m crossai_trafficgen mooncake`. See the
+[generation guide](docs/mooncake-generation.md) for a runnable example, public
+trace download instructions, model parameters and limitations. Outputs include
+transactions, request provenance and a reproducibility manifest. The example
+prefill timing is illustrative and must be calibrated for performance studies.
+
+STORM/ns-3 integration, training/cloud adapters, cache reuse and closed-loop
+compute scheduling are not implemented yet.
 
 ## Design principles
 
