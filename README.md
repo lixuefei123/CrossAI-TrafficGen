@@ -52,8 +52,14 @@ trace download instructions, model parameters and limitations. Outputs include
 transactions, request provenance and a reproducibility manifest. The example
 prefill timing is illustrative and must be calibrated for performance studies.
 
-STORM/ns-3 integration, training/cloud adapters, cache reuse and closed-loop
-compute scheduling are not implemented yet.
+`mooncake-stats` analyzes observed prefix repetition. `mooncake-cache` adds
+finite per-node LRU prefix caches and an event-driven offline reference replay,
+with separate prefill/decode hits, byte accounting and completion-aware target
+admission. See the [KV cache model guide](docs/kv-cache-model.md) for usage,
+capacity semantics and timing assumptions. This is not a closed-loop STORM model.
+
+STORM/ns-3 integration, training/cloud adapters and closed-loop compute
+scheduling are not implemented yet.
 
 ## Design principles
 

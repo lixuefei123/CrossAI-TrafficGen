@@ -1,0 +1,8 @@
+{
+  "prefill_capacity_bytes": 8589934592,
+  "decode_capacity_bytes": 8589934592,
+  "transfer_latency_ns": 1000000,
+  "transfer_bandwidth_bps": 100000000000,
+  "decode_fixed_ns": 0,
+  "decode_ns_per_output_token": 1000000
+}

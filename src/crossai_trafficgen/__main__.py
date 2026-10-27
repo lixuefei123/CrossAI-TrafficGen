@@ -6,22 +6,48 @@ from pathlib import Path
 
 from .mooncake import generate_workload, read_config
 from .transactions import write_transactions
+from .cache_replay import replay_cache
+from .kv_cache import read_cache_config, trace_statistics
+from .mooncake import read_requests, _sha256
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="crossai-trafficgen")
     commands = parser.add_subparsers(dest="command", required=True)
-    mooncake = commands.add_parser("mooncake", help="Model full KV transfers from FAST25 JSONL")
-    mooncake.add_argument("--trace", type=Path, required=True)
-    mooncake.add_argument("--config", type=Path, required=True)
-    mooncake.add_argument("--output-dir", type=Path, required=True, help="New directory; never overwrites existing results")
-    mooncake.add_argument("--limit", type=int, help="Read only the first N requests")
+    for name, description in (
+        ("mooncake", "Model full KV transfers from FAST25 JSONL"),
+        ("mooncake-cache", "Offline finite-cache reference replay (not STORM)"),
+        ("mooncake-stats", "Observed trace statistics without a cache deployment model"),
+    ):
+        command = commands.add_parser(name, help=description)
+        command.add_argument("--trace", type=Path, required=True)
+        command.add_argument("--output-dir", type=Path, required=True, help="New directory; never overwrites existing results")
+        command.add_argument("--limit", type=int, help="Read only the first N requests")
+        if name != "mooncake-stats":
+            command.add_argument("--config", type=Path, required=True)
+        if name == "mooncake-cache":
+            command.add_argument("--cache-config", type=Path, required=True)
     args = parser.parse_args()
     try:
         if args.output_dir.exists():
             raise ValueError("output directory already exists; choose a new directory")
+        if args.command == "mooncake-stats":
+            report = trace_statistics(read_requests(args.trace, args.limit))
+            report["source"] = {"name": args.trace.name, "sha256": _sha256(args.trace), "limit": args.limit}
+            args.output_dir.mkdir(parents=True, exist_ok=False)
+            (args.output_dir / "trace_statistics.json").write_text(
+                json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8",
+            )
+            print(json.dumps({"requests": report["requests"], "potential_repeat_token_fraction": report["potential_repeat_token_fraction"]}))
+            return
         config = read_config(args.config)
-        transactions, requests, manifest = generate_workload(args.trace, config, args.limit)
+        report = None
+        if args.command == "mooncake-cache":
+            transactions, requests, manifest, report = replay_cache(
+                args.trace, config, read_cache_config(args.cache_config), args.limit,
+            )
+        else:
+            transactions, requests, manifest = generate_workload(args.trace, config, args.limit)
         args.output_dir.mkdir(parents=True, exist_ok=False)
         write_transactions(args.output_dir / "transactions.jsonl", transactions)
         (args.output_dir / "requests.jsonl").write_text(
@@ -31,6 +57,10 @@ def main() -> None:
         (args.output_dir / "manifest.json").write_text(
             json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8",
         )
+        if report is not None:
+            (args.output_dir / "cache_report.json").write_text(
+                json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8",
+            )
     except (OSError, ValueError, TypeError) as error:
         parser.exit(2, f"error: {error}\n")
     print(json.dumps(manifest["summary"], sort_keys=True))
