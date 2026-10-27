@@ -1,0 +1,12 @@
+{
+  "provenance": {
+    "source_type": "measured",
+    "evidence_reference": "REPLACE with original logs or published source and table",
+    "hardware": "REPLACE with GPU and parallel configuration",
+    "engine": "REPLACE with inference engine version and benchmark settings",
+    "model": "Llama-3.1-8B-BF16",
+    "kv_dtype": "bf16",
+    "kv_layout": "logical_full_unsharded_unpadded"
+  },
+  "samples": []
+}

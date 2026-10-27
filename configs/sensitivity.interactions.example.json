@@ -1,0 +1,273 @@
+{
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "cases": [
+    {
+      "name": "round_robin_zero_1ms",
+      "inference": {
+        "placement_policy": "round_robin"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 0,
+        "decode_capacity_bytes": 0,
+        "transfer_latency_ns": 1000000
+      }
+    },
+    {
+      "name": "round_robin_zero_10ms",
+      "inference": {
+        "placement_policy": "round_robin"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 0,
+        "decode_capacity_bytes": 0,
+        "transfer_latency_ns": 10000000
+      }
+    },
+    {
+      "name": "round_robin_8gib_1ms",
+      "inference": {
+        "placement_policy": "round_robin"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 8589934592,
+        "decode_capacity_bytes": 8589934592,
+        "transfer_latency_ns": 1000000
+      }
+    },
+    {
+      "name": "round_robin_8gib_10ms",
+      "inference": {
+        "placement_policy": "round_robin"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 8589934592,
+        "decode_capacity_bytes": 8589934592,
+        "transfer_latency_ns": 10000000
+      }
+    },
+    {
+      "name": "round_robin_64gib_1ms",
+      "inference": {
+        "placement_policy": "round_robin"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 68719476736,
+        "decode_capacity_bytes": 68719476736,
+        "transfer_latency_ns": 1000000
+      }
+    },
+    {
+      "name": "round_robin_64gib_10ms",
+      "inference": {
+        "placement_policy": "round_robin"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 68719476736,
+        "decode_capacity_bytes": 68719476736,
+        "transfer_latency_ns": 10000000
+      }
+    },
+    {
+      "name": "uniform_random_zero_1ms",
+      "inference": {
+        "placement_policy": "uniform_random"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 0,
+        "decode_capacity_bytes": 0,
+        "transfer_latency_ns": 1000000
+      }
+    },
+    {
+      "name": "uniform_random_zero_10ms",
+      "inference": {
+        "placement_policy": "uniform_random"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 0,
+        "decode_capacity_bytes": 0,
+        "transfer_latency_ns": 10000000
+      }
+    },
+    {
+      "name": "uniform_random_8gib_1ms",
+      "inference": {
+        "placement_policy": "uniform_random"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 8589934592,
+        "decode_capacity_bytes": 8589934592,
+        "transfer_latency_ns": 1000000
+      }
+    },
+    {
+      "name": "uniform_random_8gib_10ms",
+      "inference": {
+        "placement_policy": "uniform_random"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 8589934592,
+        "decode_capacity_bytes": 8589934592,
+        "transfer_latency_ns": 10000000
+      }
+    },
+    {
+      "name": "uniform_random_64gib_1ms",
+      "inference": {
+        "placement_policy": "uniform_random"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 68719476736,
+        "decode_capacity_bytes": 68719476736,
+        "transfer_latency_ns": 1000000
+      }
+    },
+    {
+      "name": "uniform_random_64gib_10ms",
+      "inference": {
+        "placement_policy": "uniform_random"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 68719476736,
+        "decode_capacity_bytes": 68719476736,
+        "transfer_latency_ns": 10000000
+      }
+    },
+    {
+      "name": "prefix_affinity_zero_1ms",
+      "inference": {
+        "placement_policy": "prefix_affinity"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 0,
+        "decode_capacity_bytes": 0,
+        "transfer_latency_ns": 1000000
+      }
+    },
+    {
+      "name": "prefix_affinity_zero_10ms",
+      "inference": {
+        "placement_policy": "prefix_affinity"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 0,
+        "decode_capacity_bytes": 0,
+        "transfer_latency_ns": 10000000
+      }
+    },
+    {
+      "name": "prefix_affinity_8gib_1ms",
+      "inference": {
+        "placement_policy": "prefix_affinity"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 8589934592,
+        "decode_capacity_bytes": 8589934592,
+        "transfer_latency_ns": 1000000
+      }
+    },
+    {
+      "name": "prefix_affinity_8gib_10ms",
+      "inference": {
+        "placement_policy": "prefix_affinity"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 8589934592,
+        "decode_capacity_bytes": 8589934592,
+        "transfer_latency_ns": 10000000
+      }
+    },
+    {
+      "name": "prefix_affinity_64gib_1ms",
+      "inference": {
+        "placement_policy": "prefix_affinity"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 68719476736,
+        "decode_capacity_bytes": 68719476736,
+        "transfer_latency_ns": 1000000
+      }
+    },
+    {
+      "name": "prefix_affinity_64gib_10ms",
+      "inference": {
+        "placement_policy": "prefix_affinity"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 68719476736,
+        "decode_capacity_bytes": 68719476736,
+        "transfer_latency_ns": 10000000
+      }
+    },
+    {
+      "name": "least_prefill_finish_zero_1ms",
+      "inference": {
+        "placement_policy": "least_prefill_finish"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 0,
+        "decode_capacity_bytes": 0,
+        "transfer_latency_ns": 1000000
+      }
+    },
+    {
+      "name": "least_prefill_finish_zero_10ms",
+      "inference": {
+        "placement_policy": "least_prefill_finish"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 0,
+        "decode_capacity_bytes": 0,
+        "transfer_latency_ns": 10000000
+      }
+    },
+    {
+      "name": "least_prefill_finish_8gib_1ms",
+      "inference": {
+        "placement_policy": "least_prefill_finish"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 8589934592,
+        "decode_capacity_bytes": 8589934592,
+        "transfer_latency_ns": 1000000
+      }
+    },
+    {
+      "name": "least_prefill_finish_8gib_10ms",
+      "inference": {
+        "placement_policy": "least_prefill_finish"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 8589934592,
+        "decode_capacity_bytes": 8589934592,
+        "transfer_latency_ns": 10000000
+      }
+    },
+    {
+      "name": "least_prefill_finish_64gib_1ms",
+      "inference": {
+        "placement_policy": "least_prefill_finish"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 68719476736,
+        "decode_capacity_bytes": 68719476736,
+        "transfer_latency_ns": 1000000
+      }
+    },
+    {
+      "name": "least_prefill_finish_64gib_10ms",
+      "inference": {
+        "placement_policy": "least_prefill_finish"
+      },
+      "cache": {
+        "prefill_capacity_bytes": 68719476736,
+        "decode_capacity_bytes": 68719476736,
+        "transfer_latency_ns": 10000000
+      }
+    }
+  ]
+}

@@ -1,13 +1,15 @@
 """Deterministic Mooncake FAST'25 request-to-KV workload modeling."""
 
-from dataclasses import asdict, dataclass, fields
+from dataclasses import MISSING, asdict, dataclass, fields
 from decimal import Decimal, InvalidOperation
 import hashlib
 import json
+import random
 from pathlib import Path
 from typing import Any
 
 from .transactions import Transaction, validate_workload
+from .placement import POLICIES, choose_nodes
 
 
 def _integer(name: str, value: Any, minimum: int = 0) -> int:
@@ -53,6 +55,9 @@ class InferenceConfig:
     prefill_ns_per_token: int
     arrival_time_scale: str = "1"
     normalize_start: bool = True
+    placement_policy: str = "round_robin"
+    placement_seed: int = 0
+    affinity_blocks: int = 1
 
     def __post_init__(self) -> None:
         if not isinstance(self.model, KVModel):
@@ -70,6 +75,10 @@ class InferenceConfig:
         _integer("qps_per_pair", self.qps_per_pair, 1)
         _integer("prefill_fixed_ns", self.prefill_fixed_ns)
         _integer("prefill_ns_per_token", self.prefill_ns_per_token)
+        if self.placement_policy not in POLICIES:
+            raise ValueError(f"placement_policy must be one of {POLICIES}")
+        _integer("placement_seed", self.placement_seed)
+        _integer("affinity_blocks", self.affinity_blocks, 1)
         if not isinstance(self.normalize_start, bool):
             raise ValueError("normalize_start must be boolean")
         if not isinstance(self.arrival_time_scale, str):
@@ -87,7 +96,7 @@ def read_config(path: str | Path) -> InferenceConfig:
     if not isinstance(record, dict):
         raise ValueError("config must be an object")
     allowed = {entry.name for entry in fields(InferenceConfig)}
-    required = allowed - {"arrival_time_scale", "normalize_start"}
+    required = {entry.name for entry in fields(InferenceConfig) if entry.default is MISSING and entry.default_factory is MISSING}
     if required - record.keys() or record.keys() - allowed:
         raise ValueError("missing required or unknown configuration fields")
     model = record["model"]
@@ -152,7 +161,8 @@ def generate_workload(
     """Model serial FIFO prefill per worker and full, uncompressed KV transfer.
 
     Decode capacity and network feedback do not influence this open-loop model.
-    No RNG, cache reuse, TP sharding or output-token traffic is implied.
+    Seeded placement is optional; no cache reuse, TP sharding or output-token
+    traffic is implied by this baseline generator.
     """
     requests = read_requests(path, limit)
     origin = requests[0].timestamp_ms if config.normalize_start else Decimal(0)
@@ -161,11 +171,11 @@ def generate_workload(
     pair_counts: dict[tuple[int, int], int] = {}
     transactions = []
     records = []
+    rng = random.Random(config.placement_seed)
     for index, request in enumerate(requests):
         # Decimal avoids binary floating-point error; floor to integer ns.
         arrival = int((request.timestamp_ms - origin) * 1_000_000 * scale)
-        src = config.prefill_nodes[index % len(config.prefill_nodes)]
-        dst = config.decode_nodes[index % len(config.decode_nodes)]
+        src, dst = choose_nodes(request, index, config, available, arrival, rng)
         start = max(arrival, available[src])
         ready = start + config.prefill_fixed_ns + request.input_length * config.prefill_ns_per_token
         available[src] = ready
@@ -206,12 +216,12 @@ def generate_workload(
                     "last_kv_ready_ns": max(item.release_time_ns for item in transactions)},
         "assumptions": [
             "Modeled cross-domain P/D placement, not an observed network trace.",
-            "Independent round-robin prefill/decode placement by source record order; may use only a subset of pairs.",
+            "Placement uses the configured policy and seed; no future requests or cache residency are consulted.",
             "Serial FIFO prefill per worker; fixed plus per-input-token service time is user supplied, not measured.",
             "Full BF16/other configured-width KV; no cache reuse, compression, replication or TP sharding.",
             "Open-loop decode placement: no decode capacity/backpressure or output-token transfers.",
             "Per-pair round-robin persistent QP pool; simulator enqueues by readiness, not file position.",
-            "No RNG used. Time scale multiplies arrival offsets; floor fractional ns.",
+            "A local seeded PRNG is used only for uniform_random placement. Time scale multiplies arrival offsets; floor fractional ns.",
             "Hash IDs retained for provenance only; STORM priorities/backlog/grants computed at runtime.",
         ],
     }

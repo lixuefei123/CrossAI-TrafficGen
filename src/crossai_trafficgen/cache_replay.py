@@ -150,7 +150,7 @@ def replay_cache(path, config: InferenceConfig, cache_config: CacheConfig, limit
         "Target cache lookup at KV readiness; no reservation or coalescing of inflight misses; complete blocks admitted at transfer completion only.",
         "Decode begins at reference completion with unlimited compute concurrency; duration fixed plus output tokens times configured ns/token.",
         "Output-generated KV growth, TP, compression, TTL and full GPU memory admission are not modeled.",
-        "Round-robin placement and persistent QP mapping match baseline; file order remains source order, runtime submission uses readiness.",
+        "Configured placement policy/seed and persistent QP mapping match baseline; file order remains source order, runtime submission uses readiness.",
         "Zero-payload requests stay in requests.jsonl and have no network transaction. Decode hits save transfer independently of prefill hits.",
         "Equal-time events: decode completion, transfer completion, prefill completion, prefill start, then source index; zero-duration causal events may run in the same timestamp.",
     ]

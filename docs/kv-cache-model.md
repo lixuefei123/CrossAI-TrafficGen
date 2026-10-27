@@ -156,6 +156,10 @@ Only subsequently compare original RDMA scheduling and STORM under the same
 cache policy. Public trace statistics validate repetition, not real deployment
 cache hit rates or inferred end-to-end inference improvements.
 
+The [sensitivity and calibration guide](sensitivity-calibration.md) provides
+seeded placement policies, scenario sweeps, CPU logical-storage checks and
+held-out external measurement evaluation. None requires STORM integration.
+
 ## Reference validation results
 
 All three complete FAST'25 files at upstream revision

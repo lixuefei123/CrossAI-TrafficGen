@@ -58,6 +58,12 @@ with separate prefill/decode hits, byte accounting and completion-aware target
 admission. See the [KV cache model guide](docs/kv-cache-model.md) for usage,
 capacity semantics and timing assumptions. This is not a closed-loop STORM model.
 
+Four causal placement policies, reproducible scenario/seed sweeps, a CPU KV
+storage probe and held-out measurement evaluation are available. See
+[sensitivity and calibration](docs/sensitivity-calibration.md). GPU inference
+timings are not calibrated by this repository; templates and synthetic test
+measurements are explicitly distinguished from real or ns-3 evidence.
+
 STORM/ns-3 integration, training/cloud adapters and closed-loop compute
 scheduling are not implemented yet.
 

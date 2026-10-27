@@ -12,5 +12,8 @@
   "prefill_fixed_ns": 0,
   "prefill_ns_per_token": 10000,
   "arrival_time_scale": "1",
-  "normalize_start": true
+  "normalize_start": true,
+  "placement_policy": "round_robin",
+  "placement_seed": 0,
+  "affinity_blocks": 1
 }

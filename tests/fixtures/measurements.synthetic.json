@@ -1,0 +1,20 @@
+{
+  "provenance": {
+    "source_type": "synthetic",
+    "evidence_reference": "Algebra fixture only; no benchmark was run",
+    "hardware": "none",
+    "engine": "none: synthetic test fixture",
+    "model": "Llama-3.1-8B-BF16",
+    "kv_dtype": "bf16",
+    "kv_layout": "logical_full_unsharded_unpadded"
+  },
+  "samples": [
+    {"id":"p1","split":"fit","kind":"prefill_ns","input_tokens":100,"output_tokens":0,"prefix_hit_tokens":0,"concurrency":1,"value":1100},
+    {"id":"p2","split":"fit","kind":"prefill_ns","input_tokens":200,"output_tokens":0,"prefix_hit_tokens":0,"concurrency":1,"value":2100},
+    {"id":"p3","split":"validation","kind":"prefill_ns","input_tokens":150,"output_tokens":0,"prefix_hit_tokens":0,"concurrency":1,"value":1600},
+    {"id":"d1","split":"fit","kind":"decode_ns","input_tokens":256,"output_tokens":10,"prefix_hit_tokens":0,"concurrency":1,"value":250},
+    {"id":"d2","split":"fit","kind":"decode_ns","input_tokens":256,"output_tokens":20,"prefix_hit_tokens":0,"concurrency":1,"value":450},
+    {"id":"d3","split":"validation","kind":"decode_ns","input_tokens":256,"output_tokens":15,"prefix_hit_tokens":0,"concurrency":1,"value":350},
+    {"id":"k1","split":"validation","kind":"kv_bytes","input_tokens":512,"output_tokens":0,"prefix_hit_tokens":0,"concurrency":1,"value":67108864}
+  ]
+}

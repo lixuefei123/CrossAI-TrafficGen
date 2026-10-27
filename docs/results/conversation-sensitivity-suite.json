@@ -1,0 +1,157 @@
+{
+  "base_cache": {
+    "decode_capacity_bytes": 8589934592,
+    "decode_fixed_ns": 0,
+    "decode_ns_per_output_token": 1000000,
+    "prefill_capacity_bytes": 8589934592,
+    "transfer_bandwidth_bps": 100000000000,
+    "transfer_latency_ns": 1000000
+  },
+  "base_inference": {
+    "affinity_blocks": 1,
+    "arrival_time_scale": "1",
+    "decode_nodes": [
+      2,
+      3
+    ],
+    "model": {
+      "bytes_per_element": 2,
+      "head_dim": 128,
+      "kv_heads": 8,
+      "layers": 32,
+      "name": "Llama-3.1-8B-BF16"
+    },
+    "normalize_start": true,
+    "placement_policy": "round_robin",
+    "placement_seed": 0,
+    "prefill_fixed_ns": 0,
+    "prefill_nodes": [
+      0,
+      1
+    ],
+    "prefill_ns_per_token": 10000,
+    "qps_per_pair": 1
+  },
+  "completed_runs": 39,
+  "mode": "offline_reference_no_contention",
+  "notes": [
+    "These are modeled reference outcomes, not STORM or measured inference results.",
+    "Seed repetitions are placement realizations, not independent trace samples.",
+    "Only uniform_random and prefix_affinity use the seed. Deterministic policies repeat identically.",
+    "Per-node capacities are fixed unless overridden: node-count changes also change aggregate capacity."
+  ],
+  "source": {
+    "limit": null,
+    "name": "mooncake-conversation.jsonl",
+    "sha256": "b8cbb061a85206d729d91cdc2981f43c9e0d99209dce588d3af5f7934408b9df"
+  },
+  "spec": {
+    "cases": [
+      {
+        "cache": {},
+        "inference": {},
+        "name": "baseline_rr"
+      },
+      {
+        "cache": {},
+        "inference": {
+          "placement_policy": "uniform_random"
+        },
+        "name": "random"
+      },
+      {
+        "cache": {},
+        "inference": {
+          "placement_policy": "prefix_affinity"
+        },
+        "name": "affinity"
+      },
+      {
+        "cache": {},
+        "inference": {
+          "placement_policy": "least_prefill_finish"
+        },
+        "name": "prefill_queue"
+      },
+      {
+        "cache": {
+          "decode_capacity_bytes": 0,
+          "prefill_capacity_bytes": 0
+        },
+        "inference": {},
+        "name": "no_cache"
+      },
+      {
+        "cache": {
+          "decode_capacity_bytes": 68719476736,
+          "prefill_capacity_bytes": 68719476736
+        },
+        "inference": {},
+        "name": "large_cache"
+      },
+      {
+        "cache": {},
+        "inference": {
+          "arrival_time_scale": "0.5"
+        },
+        "name": "arrival_dense"
+      },
+      {
+        "cache": {},
+        "inference": {
+          "arrival_time_scale": "2"
+        },
+        "name": "arrival_sparse"
+      },
+      {
+        "cache": {
+          "transfer_latency_ns": 10000000
+        },
+        "inference": {},
+        "name": "latency_10ms"
+      },
+      {
+        "cache": {
+          "transfer_bandwidth_bps": 10000000000
+        },
+        "inference": {},
+        "name": "bandwidth_10gbps"
+      },
+      {
+        "cache": {},
+        "inference": {
+          "prefill_ns_per_token": 20000
+        },
+        "name": "prefill_slow"
+      },
+      {
+        "cache": {
+          "decode_ns_per_output_token": 2000000
+        },
+        "inference": {},
+        "name": "decode_lifetime_long"
+      },
+      {
+        "cache": {
+          "decode_capacity_bytes": 17179869184,
+          "prefill_capacity_bytes": 17179869184
+        },
+        "inference": {
+          "decode_nodes": [
+            2
+          ],
+          "prefill_nodes": [
+            0
+          ]
+        },
+        "name": "one_pair_fixed_total_cache"
+      }
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ]
+  },
+  "status": "complete"
+}

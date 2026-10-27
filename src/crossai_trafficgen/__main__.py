@@ -9,6 +9,8 @@ from .transactions import write_transactions
 from .cache_replay import replay_cache
 from .kv_cache import read_cache_config, trace_statistics
 from .mooncake import read_requests, _sha256
+from .experiments import run_sweep
+from .calibration import evaluate_measurements, verify_kv_storage
 
 
 def main() -> None:
@@ -18,6 +20,7 @@ def main() -> None:
         ("mooncake", "Model full KV transfers from FAST25 JSONL"),
         ("mooncake-cache", "Offline finite-cache reference replay (not STORM)"),
         ("mooncake-stats", "Observed trace statistics without a cache deployment model"),
+        ("mooncake-sweep", "Explicit placement/capacity/timing sensitivity scenarios"),
     ):
         command = commands.add_parser(name, help=description)
         command.add_argument("--trace", type=Path, required=True)
@@ -25,12 +28,27 @@ def main() -> None:
         command.add_argument("--limit", type=int, help="Read only the first N requests")
         if name != "mooncake-stats":
             command.add_argument("--config", type=Path, required=True)
-        if name == "mooncake-cache":
+        if name in ("mooncake-cache", "mooncake-sweep"):
             command.add_argument("--cache-config", type=Path, required=True)
+        if name == "mooncake-sweep":
+            command.add_argument("--spec", type=Path, required=True)
+    for name in ("kv-verify", "calibrate"):
+        command = commands.add_parser(name, help="CPU logical KV storage check" if name == "kv-verify" else "Evaluate held-out external timing/KV measurements")
+        command.add_argument("--config", type=Path, required=True)
+        command.add_argument("--output-dir", type=Path, required=True)
+        if name == "calibrate":
+            command.add_argument("--measurements", type=Path, required=True)
     args = parser.parse_args()
     try:
         if args.output_dir.exists():
             raise ValueError("output directory already exists; choose a new directory")
+        if args.command in ("kv-verify", "calibrate"):
+            config = read_config(args.config)
+            report = verify_kv_storage(config.model) if args.command == "kv-verify" else evaluate_measurements(args.measurements, config)
+            args.output_dir.mkdir(parents=True, exist_ok=False)
+            (args.output_dir / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+            print(json.dumps({"status": report["status"]}))
+            return
         if args.command == "mooncake-stats":
             report = trace_statistics(read_requests(args.trace, args.limit))
             report["source"] = {"name": args.trace.name, "sha256": _sha256(args.trace), "limit": args.limit}
@@ -41,6 +59,9 @@ def main() -> None:
             print(json.dumps({"requests": report["requests"], "potential_repeat_token_fraction": report["potential_repeat_token_fraction"]}))
             return
         config = read_config(args.config)
+        if args.command == "mooncake-sweep":
+            print(json.dumps(run_sweep(args.trace, config, read_cache_config(args.cache_config), args.spec, args.output_dir, args.limit)))
+            return
         report = None
         if args.command == "mooncake-cache":
             transactions, requests, manifest, report = replay_cache(

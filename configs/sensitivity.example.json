@@ -1,0 +1,18 @@
+{
+  "seeds": [0, 1, 2],
+  "cases": [
+    {"name": "baseline_rr", "inference": {}, "cache": {}},
+    {"name": "random", "inference": {"placement_policy": "uniform_random"}, "cache": {}},
+    {"name": "affinity", "inference": {"placement_policy": "prefix_affinity"}, "cache": {}},
+    {"name": "prefill_queue", "inference": {"placement_policy": "least_prefill_finish"}, "cache": {}},
+    {"name": "no_cache", "inference": {}, "cache": {"prefill_capacity_bytes": 0, "decode_capacity_bytes": 0}},
+    {"name": "large_cache", "inference": {}, "cache": {"prefill_capacity_bytes": 68719476736, "decode_capacity_bytes": 68719476736}},
+    {"name": "arrival_dense", "inference": {"arrival_time_scale": "0.5"}, "cache": {}},
+    {"name": "arrival_sparse", "inference": {"arrival_time_scale": "2"}, "cache": {}},
+    {"name": "latency_10ms", "inference": {}, "cache": {"transfer_latency_ns": 10000000}},
+    {"name": "bandwidth_10gbps", "inference": {}, "cache": {"transfer_bandwidth_bps": 10000000000}},
+    {"name": "prefill_slow", "inference": {"prefill_ns_per_token": 20000}, "cache": {}},
+    {"name": "decode_lifetime_long", "inference": {}, "cache": {"decode_ns_per_output_token": 2000000}},
+    {"name": "one_pair_fixed_total_cache", "inference": {"prefill_nodes": [0], "decode_nodes": [2]}, "cache": {"prefill_capacity_bytes": 17179869184, "decode_capacity_bytes": 17179869184}}
+  ]
+}

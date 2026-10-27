@@ -76,9 +76,11 @@ By default origin is the first selected timestamp; disable normalization to
 use zero origin. A smaller positive time scale compresses arrival gaps; it does
 not scale compute time. Decimal arithmetic avoids binary-float conversion error.
 
-Prefill and decode nodes are independently round-robin by source record order.
-For equal-sized lists this pairs corresponding nodes; it does not produce all
-possible endpoint pairs. These disjoint node sets represent two logical domains;
+By default prefill and decode nodes are independently round-robin by source
+record order. For equal-sized lists this pairs corresponding nodes; it does not
+produce all possible endpoint pairs. Other causal placement policies and
+parameter sweeps are described in the [experiment guide](sensitivity-calibration.md).
+These disjoint node sets represent two logical domains;
 link topology, RTT and bottlenecks must be configured separately in ns-3.
 Within each directed pair, requests rotate through `qps_per_pair` persistent QPs.
 File order preserves source order; the simulator must schedule submission by
