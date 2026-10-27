@@ -1,0 +1,60 @@
+{
+  "input_sha256": {
+    "configs/cache.reference.example.json": "5d1bb929c8e61ca0f9e79886616536cb869982d0b83061de2770f8b02fb26c84",
+    "configs/completions.v1.example.jsonl": "1d010c9428961dd8612c1c64cbb7da5fa6da6e136666fed01a4d21dde313952d",
+    "configs/mooncake.llama31-8b.example.json": "be6ffb3e07f10774dbd19dc2da35c5d1d250ddfa2d1e15526c72aa9a61527487",
+    "configs/transactions.v1.example.jsonl": "9daece5311dfe897520873dd00e5bfd18854982080ea0c9a779a145317dc448d",
+    "requirements-baseline.txt": "4e03042925b4842ddeac8fd0941f5f63e24775b01387547f5b558cd7c765b7b3",
+    "schemas/completion-v1.schema.json": "6b8faaad6057794fc3e3c4a153f5bf5d5153a91a7286b946e2b7965ff34e11d2",
+    "schemas/transaction-v1.schema.json": "e9acba8ac172ea00f035c0d0bf356402cf76461b503522e3ece9720352b7d9bb",
+    "tests/fixtures/mooncake.reuse.synthetic.jsonl": "42dd823bde04e159bfd1dabc9cc226dbd89e6422fb35cfe5f241c7547abb19f7",
+    "tests/fixtures/mooncake.synthetic.jsonl": "2780e758cc6293dbd397fa2fa912bb26cd28bcf235e339c362dd0cc5b6cd267b"
+  },
+  "limitations": [
+    "Offline reference cache timings, not closed-loop STORM.",
+    "No ns-3 adapter or measured GPU calibration.",
+    "Golden fixtures are handwritten synthetic data, not redistributed public traces."
+  ],
+  "output_sha256": {
+    "cache-reference/cache_report.json": "a27487379ee8bf70b59c01a736e344399350c926f1609af5fc4c7b1fa2339133",
+    "cache-reference/manifest.json": "712a80e0e40b251ca32ebdc5f1ac413241c1917a23b34be2dad06dac9605de9e",
+    "cache-reference/requests.jsonl": "200943493864abcdb669c8f68ad3afc2375e2a6f0bbf8236625538fad26b1cc5",
+    "cache-reference/transactions.jsonl": "cf41fb0b71f8850cb7c18234082e3a42bb71d05f5ddceb2d334c755d7b6187a9",
+    "full-kv/manifest.json": "024fec3f6fb4643cd718eeb4c88c34ba9b1bb0ad7dd812f45ecf7b9bb4bcf9d9",
+    "full-kv/requests.jsonl": "ac64eaf4de1560f53651d1eca4b880499eb12bdf33289ea2d731b58ff81b8e57",
+    "full-kv/transactions.jsonl": "f4d31f28ea361c23122b144c47f3482b1e0be5c018bf3666941cc8226ec9ebab"
+  },
+  "package_version": "0.2.0",
+  "profiles": [
+    {
+      "command": "mooncake",
+      "config": "configs/mooncake.llama31-8b.example.json",
+      "name": "full-kv",
+      "trace": "tests/fixtures/mooncake.synthetic.jsonl"
+    },
+    {
+      "cache_config": "configs/cache.reference.example.json",
+      "command": "mooncake-cache",
+      "config": "configs/mooncake.llama31-8b.example.json",
+      "name": "cache-reference",
+      "trace": "tests/fixtures/mooncake.reuse.synthetic.jsonl"
+    }
+  ],
+  "public_conversation_reference": {
+    "sha256": "b8cbb061a85206d729d91cdc2981f43c9e0d99209dce588d3af5f7934408b9df",
+    "summary": {
+      "baseline_full_kv_bytes": 18978415968256,
+      "requests": 12031,
+      "saved_payload_bytes": 807185416192,
+      "transactions": 12031,
+      "transfer_payload_bytes": 18171230552064
+    },
+    "upstream_commit": "ef54c9ad460ad9e1c111675a242322d7d2f8d1aa"
+  },
+  "tag": "baseline-v0.2.0",
+  "transaction_schema_version": 1,
+  "validated_python_versions": [
+    "3.10.22",
+    "3.12.14"
+  ]
+}

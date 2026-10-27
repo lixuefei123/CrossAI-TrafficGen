@@ -1,0 +1,150 @@
+{
+  "baseline_full_kv_bytes": 604110848,
+  "block_tokens": 512,
+  "decode_byte_hit_rate": 0.22217400737687135,
+  "decode_caches": {
+    "2": {
+      "admission_failures": 0,
+      "block_bytes": 67108864,
+      "capacity_bytes": 8589934592,
+      "evicted_blocks": 0,
+      "inserted_blocks": 3,
+      "peak_resident_bytes": 201326592,
+      "pinned_blocks": 0,
+      "resident_blocks": 3,
+      "resident_bytes": 201326592
+    },
+    "3": {
+      "admission_failures": 0,
+      "block_bytes": 67108864,
+      "capacity_bytes": 8589934592,
+      "evicted_blocks": 0,
+      "inserted_blocks": 4,
+      "peak_resident_bytes": 268435456,
+      "pinned_blocks": 0,
+      "resident_blocks": 4,
+      "resident_bytes": 268435456
+    }
+  },
+  "decode_hit_tokens": 1024,
+  "decode_miss_requests": 3,
+  "decode_partial_hit_requests": 1,
+  "decode_request_hit_rate": 0.25,
+  "decode_token_hit_rate": 0.22217400737687135,
+  "duplicate_inflight_full_block_bytes": 0,
+  "mode": "offline_reference_no_contention",
+  "peak_private_input_kv_bytes": {
+    "decode": {
+      "2": 201457664,
+      "3": 134217728
+    },
+    "prefill": {
+      "0": 201457664,
+      "1": 134217728
+    }
+  },
+  "prefill_byte_hit_rate": 0.22217400737687135,
+  "prefill_caches": {
+    "0": {
+      "admission_failures": 0,
+      "block_bytes": 67108864,
+      "capacity_bytes": 8589934592,
+      "evicted_blocks": 0,
+      "inserted_blocks": 3,
+      "peak_resident_bytes": 201326592,
+      "pinned_blocks": 0,
+      "resident_blocks": 3,
+      "resident_bytes": 201326592
+    },
+    "1": {
+      "admission_failures": 0,
+      "block_bytes": 67108864,
+      "capacity_bytes": 8589934592,
+      "evicted_blocks": 0,
+      "inserted_blocks": 4,
+      "peak_resident_bytes": 268435456,
+      "pinned_blocks": 0,
+      "resident_blocks": 4,
+      "resident_bytes": 268435456
+    }
+  },
+  "prefill_hit_tokens": 1024,
+  "prefill_request_hit_rate": 0.25,
+  "prefill_token_hit_rate": 0.22217400737687135,
+  "saved_payload_bytes": 134217728,
+  "saved_payload_fraction": 0.22217400737687135,
+  "trace_statistics": {
+    "block_reuse_interval_ms": {
+      "count": 4,
+      "max": 100.0,
+      "mean": 50.0,
+      "min": 0.0,
+      "p50": 0.0,
+      "p95": 100.0,
+      "p99": 100.0
+    },
+    "block_reuse_request_gap": {
+      "count": 4,
+      "max": 1,
+      "mean": 1.0,
+      "min": 1,
+      "p50": 1,
+      "p95": 1,
+      "p99": 1
+    },
+    "block_tokens": 512,
+    "extra_hash_ids_ignored": 1,
+    "hash_covered_full_block_tokens": 4608,
+    "input_tokens": {
+      "count": 4,
+      "max": 1537,
+      "mean": 1152.25,
+      "min": 1024,
+      "p50": 1024,
+      "p95": 1537,
+      "p99": 1537
+    },
+    "interarrival_ms": {
+      "count": 3,
+      "max": 100.0,
+      "mean": 66.66666666666667,
+      "min": 0.0,
+      "p50": 100.0,
+      "p95": 100.0,
+      "p99": 100.0
+    },
+    "notes": [
+      "Observed repetition across prior requests, not measured cache hits.",
+      "Context-chained full blocks only; partial/unhashed tokens never reused.",
+      "Request gap is not unique-block stack/reuse distance.",
+      "Global unlimited historical presence is a structural reference, not timing-feasible cache performance."
+    ],
+    "observed_repeat_prefix_tokens": {
+      "count": 4,
+      "max": 1024,
+      "mean": 512.0,
+      "min": 0,
+      "p50": 0,
+      "p95": 1024,
+      "p99": 1024
+    },
+    "output_tokens": {
+      "count": 4,
+      "max": 2,
+      "mean": 1.5,
+      "min": 1,
+      "p50": 1,
+      "p95": 2,
+      "p99": 2
+    },
+    "partial_tail_tokens": 1,
+    "potential_repeat_token_fraction": 0.4443480147537427,
+    "potential_repeat_tokens": 2048,
+    "requests": 4,
+    "total_input_tokens": 4609,
+    "uncovered_or_partial_tokens": 1,
+    "unique_contextual_blocks": 5
+  },
+  "transfer_payload_bytes": 469893120,
+  "zero_transfer_requests": 0
+}

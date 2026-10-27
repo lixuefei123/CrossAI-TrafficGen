@@ -1,0 +1,55 @@
+{
+  "assumptions": [
+    "Modeled cross-domain P/D placement, not an observed network trace.",
+    "Placement uses the configured policy and seed; no future requests or cache residency are consulted.",
+    "Serial FIFO prefill per worker; fixed plus per-input-token service time is user supplied, not measured.",
+    "Full BF16/other configured-width KV; no cache reuse, compression, replication or TP sharding.",
+    "Open-loop decode placement: no decode capacity/backpressure or output-token transfers.",
+    "Per-pair round-robin persistent QP pool; simulator enqueues by readiness, not file position.",
+    "A local seeded PRNG is used only for uniform_random placement. Time scale multiplies arrival offsets; floor fractional ns.",
+    "Hash IDs retained for provenance only; STORM priorities/backlog/grants computed at runtime."
+  ],
+  "config": {
+    "affinity_blocks": 1,
+    "arrival_time_scale": "1",
+    "decode_nodes": [
+      2,
+      3
+    ],
+    "model": {
+      "bytes_per_element": 2,
+      "head_dim": 128,
+      "kv_heads": 8,
+      "layers": 32,
+      "name": "Llama-3.1-8B-BF16"
+    },
+    "normalize_start": true,
+    "placement_policy": "round_robin",
+    "placement_seed": 0,
+    "prefill_fixed_ns": 0,
+    "prefill_nodes": [
+      0,
+      1
+    ],
+    "prefill_ns_per_token": 10000,
+    "qps_per_pair": 1
+  },
+  "generator": "crossai-trafficgen/mooncake-v1",
+  "kv_bytes_per_token": 131072,
+  "schema_version": 1,
+  "source": {
+    "format": "Mooncake FAST25 JSONL",
+    "limit": null,
+    "name": "mooncake.synthetic.jsonl",
+    "sha256": "2780e758cc6293dbd397fa2fa912bb26cd28bcf235e339c362dd0cc5b6cd267b"
+  },
+  "summary": {
+    "first_arrival_ns": 0,
+    "last_arrival_ns": 1000000,
+    "last_kv_ready_ns": 92160000,
+    "requests": 4,
+    "total_payload_bytes": 1308622848,
+    "transactions": 4
+  },
+  "timestamp_origin_ms": "100"
+}

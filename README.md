@@ -39,6 +39,12 @@ pytest
 
 ## Status
 
+The reproducible **baseline-v0.2.0** freezes transaction profile v1 and includes
+checked-in generated outputs. See the [baseline reproduction guide](docs/baseline-v0.2.0.md)
+and [future STORM integration checklist](docs/storm-integration-checklist.md).
+Run `python scripts/verify_baseline.py` to regenerate and compare the golden files.
+This verifies the generator/contract, not an existing ns-3/STORM integration.
+
 The [logical transaction interface v1](docs/transaction-interface.md) defines
 the shared boundary for inference, training and cloud workload generators and
 a future STORM ns-3 loader. A synthetic integration fixture is available at

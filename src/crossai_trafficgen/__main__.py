@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 
 from .mooncake import generate_workload, read_config
-from .transactions import write_transactions
+from .transactions import read_transactions, write_transactions
+from .completions import read_completions, validate_completions
 from .cache_replay import replay_cache
 from .kv_cache import read_cache_config, trace_statistics
 from .mooncake import read_requests, _sha256
@@ -16,6 +17,9 @@ from .calibration import evaluate_measurements, verify_kv_storage
 def main() -> None:
     parser = argparse.ArgumentParser(prog="crossai-trafficgen")
     commands = parser.add_subparsers(dest="command", required=True)
+    validate = commands.add_parser("validate-transactions", help="Validate frozen v1 input and optional completed-run log")
+    validate.add_argument("--transactions", type=Path, required=True)
+    validate.add_argument("--completions", type=Path)
     for name, description in (
         ("mooncake", "Model full KV transfers from FAST25 JSONL"),
         ("mooncake-cache", "Offline finite-cache reference replay (not STORM)"),
@@ -40,6 +44,14 @@ def main() -> None:
             command.add_argument("--measurements", type=Path, required=True)
     args = parser.parse_args()
     try:
+        if args.command == "validate-transactions":
+            items = read_transactions(args.transactions)
+            count = None
+            if args.completions is not None:
+                count = len(validate_completions(items, read_completions(args.completions)))
+            print(json.dumps({"transactions": len(items), "completions": count,
+                              "scope": "interface_invariants_only_not_STORM_correctness"}))
+            return
         if args.output_dir.exists():
             raise ValueError("output directory already exists; choose a new directory")
         if args.command in ("kv-verify", "calibrate"):

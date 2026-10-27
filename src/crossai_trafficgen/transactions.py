@@ -5,6 +5,34 @@ import json
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
+MAX_NODE_ID = (1 << 32) - 1
+MAX_PAYLOAD_BYTES = (1 << 64) - 1
+MAX_TIME_NS = (1 << 63) - 1
+
+
+def _reject_constant(value: str) -> None:
+    raise ValueError(f"non-finite JSON number: {value}")
+
+
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
+def _string_keys(value) -> None:
+    if isinstance(value, Mapping):
+        if any(not isinstance(key, str) for key in value):
+            raise ValueError("metadata object keys must be strings")
+        for child in value.values():
+            _string_keys(child)
+    elif isinstance(value, (tuple, list)):
+        for child in value:
+            _string_keys(child)
+
 
 @dataclass(frozen=True, slots=True)
 class Transaction:
@@ -33,6 +61,10 @@ class Transaction:
                 raise ValueError(f"{name} must be non-negative")
         if self.schema_version != 1:
             raise ValueError("unsupported schema_version")
+        for name, maximum in (("src", MAX_NODE_ID), ("dst", MAX_NODE_ID),
+                              ("size_bytes", MAX_PAYLOAD_BYTES), ("release_time_ns", MAX_TIME_NS)):
+            if getattr(self, name) > maximum:
+                raise ValueError(f"{name} exceeds v1 integer range")
         if self.src == self.dst or self.size_bytes == 0:
             raise ValueError("transactions require distinct endpoints and positive payload")
         if not isinstance(self.dependencies, tuple):
@@ -49,6 +81,8 @@ class Transaction:
                 raise ValueError(f"{name} must be null or a non-empty string")
         if not isinstance(self.metadata, Mapping):
             raise TypeError("metadata must be a mapping")
+        json.dumps(dict(self.metadata), allow_nan=False)
+        _string_keys(self.metadata)
 
 
 def validate_workload(transactions: Iterable[Transaction]) -> list[Transaction]:
@@ -96,7 +130,7 @@ def read_transactions(path: str | Path) -> list[Transaction]:
     required = {"schema_version", "transaction_id", "src", "dst", "qp_id", "size_bytes", "release_time_ns"}
     for number, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
         try:
-            record = json.loads(line)
+            record = json.loads(line, parse_constant=_reject_constant, object_pairs_hook=_unique_object)
             if not isinstance(record, dict):
                 raise ValueError("record must be an object")
             if required - record.keys() or record.keys() - allowed:

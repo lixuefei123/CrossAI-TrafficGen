@@ -1,0 +1,4 @@
+{"schema_version":1,"transaction_id":"small","submit_time_ns":0,"first_payload_tx_time_ns":0,"receiver_complete_time_ns":9,"completion_time_ns":10,"unique_payload_received_bytes":4096,"payload_tx_bytes":4096}
+{"schema_version":1,"transaction_id":"large","submit_time_ns":0,"first_payload_tx_time_ns":10,"receiver_complete_time_ns":99,"completion_time_ns":100,"unique_payload_received_bytes":1048576,"payload_tx_bytes":1052672}
+{"schema_version":1,"transaction_id":"incast","submit_time_ns":0,"first_payload_tx_time_ns":0,"receiver_complete_time_ns":80,"completion_time_ns":90,"unique_payload_received_bytes":1048576,"payload_tx_bytes":1048576}
+{"schema_version":1,"transaction_id":"dependent","submit_time_ns":1000,"first_payload_tx_time_ns":1000,"receiver_complete_time_ns":1009,"completion_time_ns":1010,"unique_payload_received_bytes":4096,"payload_tx_bytes":4096}
