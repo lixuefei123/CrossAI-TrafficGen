@@ -1,0 +1,20 @@
+# Illustrative configuration only; no trace adapter consumes this yet.
+workload:
+  family: inference
+  input_format: jsonl
+  trace_path: data/private-traces/requests.jsonl
+
+time:
+  unit: ns
+  normalize_start_to_zero: true
+
+size:
+  unit: bytes
+  kv_cache_estimation: disabled
+
+output:
+  format: jsonl
+  path: outputs/inference-events.jsonl
+
+metadata:
+  preserve_source_fields: true
