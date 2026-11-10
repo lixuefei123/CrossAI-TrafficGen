@@ -1,0 +1,20 @@
+{
+  "domain-b": {
+    "active_leases": 0,
+    "admission_failures": 0,
+    "capacity_bytes": 8589934592,
+    "domain": "domain-b",
+    "evictions": 0,
+    "peak_bytes": 201326592,
+    "resident_bytes": 201326592
+  },
+  "domain-c": {
+    "active_leases": 0,
+    "admission_failures": 0,
+    "capacity_bytes": 8589934592,
+    "domain": "domain-c",
+    "evictions": 0,
+    "peak_bytes": 268435456,
+    "resident_bytes": 268435456
+  }
+}

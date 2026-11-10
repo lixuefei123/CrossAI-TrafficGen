@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KV migration task v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "migration_task_id",
+    "request_id",
+    "source_domain",
+    "destination_domain",
+    "miss_blocks",
+    "total_migration_bytes"
+  ],
+  "properties": {
+    "migration_task_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "source_domain": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "destination_domain": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "miss_blocks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/block"
+      }
+    },
+    "total_migration_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    }
+  },
+  "$defs": {
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "block_id",
+        "request_id",
+        "block_index",
+        "token_start",
+        "token_end",
+        "size_bytes",
+        "cache_key",
+        "hash_id"
+      ],
+      "properties": {
+        "block_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "block_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "token_start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "token_end": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        },
+        "cache_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hash_id": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "sge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "block_id",
+        "block_token_start",
+        "block_token_end",
+        "block_byte_offset",
+        "length_bytes",
+        "transaction_byte_offset"
+      ],
+      "properties": {
+        "block_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "block_token_start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "block_token_end": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "block_byte_offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "length_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        },
+        "transaction_byte_offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        }
+      }
+    },
+    "wr": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wr_id",
+        "transaction_id",
+        "transaction_byte_offset",
+        "unique_payload_bytes",
+        "sges"
+      ],
+      "properties": {
+        "wr_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "transaction_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "transaction_byte_offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "unique_payload_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        },
+        "sges": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sge"
+          }
+        }
+      }
+    }
+  }
+}

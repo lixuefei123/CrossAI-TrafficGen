@@ -1,0 +1,8 @@
+{
+  "source_domains": {"0": "domain-a", "1": "domain-a"},
+  "destination_domains": {"2": "domain-b", "3": "domain-c"},
+  "destination_cache_capacity_bytes": {"domain-b": 8589934592, "domain-c": 8589934592},
+  "max_wr_bytes": 67108864,
+  "max_sge": 16,
+  "fanout_destination_nodes": []
+}

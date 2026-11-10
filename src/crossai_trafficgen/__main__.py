@@ -12,6 +12,8 @@ from .kv_cache import read_cache_config, trace_statistics
 from .mooncake import read_requests, _sha256
 from .experiments import run_sweep
 from .calibration import evaluate_measurements, verify_kv_storage
+from .migration_replay import generate_migrations, read_migration_config, write_migration_bundle
+from .ns3_export import read_bundle
 
 
 def main() -> None:
@@ -20,11 +22,14 @@ def main() -> None:
     validate = commands.add_parser("validate-transactions", help="Validate frozen v1 input and optional completed-run log")
     validate.add_argument("--transactions", type=Path, required=True)
     validate.add_argument("--completions", type=Path)
+    migration_validate = commands.add_parser("validate-migrations", help="Validate task/transaction/WR/lookup bijection and exact byte ranges")
+    migration_validate.add_argument("--bundle-dir", type=Path, required=True)
     for name, description in (
-        ("mooncake", "Model full KV transfers from FAST25 JSONL"),
-        ("mooncake-cache", "Offline finite-cache reference replay (not STORM)"),
+        ("mooncake", "Legacy v1 full KV baseline (no explicit migration task/WR)"),
+        ("mooncake-cache", "Legacy v1 cache reference replay (no explicit migration task/WR)"),
         ("mooncake-stats", "Observed trace statistics without a cache deployment model"),
         ("mooncake-sweep", "Explicit placement/capacity/timing sensitivity scenarios"),
+        ("mooncake-migrate", "Domain cache misses -> migration task -> transaction -> WR -> ns-3 JSONL v2"),
     ):
         command = commands.add_parser(name, help=description)
         command.add_argument("--trace", type=Path, required=True)
@@ -32,8 +37,10 @@ def main() -> None:
         command.add_argument("--limit", type=int, help="Read only the first N requests")
         if name != "mooncake-stats":
             command.add_argument("--config", type=Path, required=True)
-        if name in ("mooncake-cache", "mooncake-sweep"):
+        if name in ("mooncake-cache", "mooncake-sweep", "mooncake-migrate"):
             command.add_argument("--cache-config", type=Path, required=True)
+        if name == "mooncake-migrate":
+            command.add_argument("--migration-config", type=Path, required=True)
         if name == "mooncake-sweep":
             command.add_argument("--spec", type=Path, required=True)
     for name in ("kv-verify", "calibrate"):
@@ -44,6 +51,12 @@ def main() -> None:
             command.add_argument("--measurements", type=Path, required=True)
     args = parser.parse_args()
     try:
+        if args.command == "validate-migrations":
+            tasks, transactions, lookups = read_bundle(args.bundle_dir)
+            print(json.dumps({"migration_tasks": len(tasks), "logical_transactions": len(transactions),
+                              "work_requests": sum(len(tx.wr_list) for tx in transactions),
+                              "lookups": len(lookups), "mapping": "one_to_one", "scope": "descriptors_not_ns3_execution"}))
+            return
         if args.command == "validate-transactions":
             items = read_transactions(args.transactions)
             count = None
@@ -71,6 +84,12 @@ def main() -> None:
             print(json.dumps({"requests": report["requests"], "potential_repeat_token_fraction": report["potential_repeat_token_fraction"]}))
             return
         config = read_config(args.config)
+        if args.command == "mooncake-migrate":
+            result = generate_migrations(args.trace, config, read_cache_config(args.cache_config),
+                                         read_migration_config(args.migration_config), args.limit)
+            write_migration_bundle(args.output_dir, result)
+            print(json.dumps(result[5]["summary"], sort_keys=True))
+            return
         if args.command == "mooncake-sweep":
             print(json.dumps(run_sweep(args.trace, config, read_cache_config(args.cache_config), args.spec, args.output_dir, args.limit)))
             return

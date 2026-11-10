@@ -1,0 +1,83 @@
+{
+  "assumptions": [
+    "One request/source-domain/destination-domain tuple is one task and exactly one logical transaction.",
+    "All resident contextual blocks are excluded from migration, even after a gap; continuous-prefix reuse is recorded separately.",
+    "One shared reusable cache pool per configured destination domain; node/domain maps are explicit deployment assumptions.",
+    "Partial and unhashed blocks always miss conservatively; their exact token and byte ranges are never dropped.",
+    "No in-flight miss coalescing. Target admission occurs only at reference completion; leases pin active resident blocks.",
+    "Reference timing is independent latency plus serialization, not actual ns-3/STORM execution or closed-loop calibration.",
+    "Prefill is full-input FIFO per worker; output KV growth, GPU memory admission, compression and TP are not modeled.",
+    "WR sizing/SGE limits are deterministic; changes do not change task/transaction identities or cache lookup.",
+    "remaining_bytes counts uncompleted unique WR bytes; STORM first-TX/RX remaining counters are separate runtime state."
+  ],
+  "generator": "crossai-trafficgen/migration-v2",
+  "inference_config": {
+    "affinity_blocks": 1,
+    "arrival_time_scale": "1",
+    "decode_nodes": [
+      2,
+      3
+    ],
+    "model": {
+      "bytes_per_element": 2,
+      "head_dim": 128,
+      "kv_heads": 8,
+      "layers": 32,
+      "name": "Llama-3.1-8B-BF16"
+    },
+    "normalize_start": true,
+    "placement_policy": "round_robin",
+    "placement_seed": 0,
+    "prefill_fixed_ns": 0,
+    "prefill_nodes": [
+      0,
+      1
+    ],
+    "prefill_ns_per_token": 10000,
+    "qps_per_pair": 1
+  },
+  "migration_config": {
+    "destination_cache_capacity_bytes": {
+      "domain-b": 8589934592,
+      "domain-c": 8589934592
+    },
+    "destination_domains": {
+      "2": "domain-b",
+      "3": "domain-c"
+    },
+    "fanout_destination_nodes": [],
+    "max_sge": 16,
+    "max_wr_bytes": 67108864,
+    "source_domains": {
+      "0": "domain-a",
+      "1": "domain-a"
+    }
+  },
+  "schema_version": 2,
+  "source": {
+    "limit": null,
+    "name": "mooncake.reuse.synthetic.jsonl",
+    "sha256": "42dd823bde04e159bfd1dabc9cc226dbd89e6422fb35cfe5f241c7547abb19f7"
+  },
+  "summary": {
+    "all_hit_routes": 0,
+    "cache_hit_bytes": 134217728,
+    "full_kv_bytes_across_routes": 604110848,
+    "logical_transactions": 4,
+    "migration_bytes": 469893120,
+    "migration_tasks": 4,
+    "partial_tail_migration_bytes": 131072,
+    "request_domain_routes": 4,
+    "requests": 4,
+    "work_requests": 8
+  },
+  "timestamp_origin_ms": "0",
+  "timing_config": {
+    "decode_capacity_bytes": 8589934592,
+    "decode_fixed_ns": 0,
+    "decode_ns_per_output_token": 1000000,
+    "prefill_capacity_bytes": 8589934592,
+    "transfer_bandwidth_bps": 100000000000,
+    "transfer_latency_ns": 1000000
+  }
+}

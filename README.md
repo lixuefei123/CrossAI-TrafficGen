@@ -39,6 +39,13 @@ pytest
 
 ## Status
 
+**For KV migration/STORM integration use `mooncake-migrate` (v2).** It implements
+destination-domain lookup → exact miss blocks → one migration task → one logical
+transaction → WR/SGE slicing → validated lossless export. See the
+[migration v2 guide](docs/kv-migration-v2.md) and checked-in
+[generated example](examples/migration-v2). Task boundaries never depend on WR
+size. Legacy v1 commands remain only for baseline reproduction.
+
 The reproducible **baseline-v0.2.0** freezes transaction profile v1 and includes
 checked-in generated outputs. See the [baseline reproduction guide](docs/baseline-v0.2.0.md)
 and [future STORM integration checklist](docs/storm-integration-checklist.md).

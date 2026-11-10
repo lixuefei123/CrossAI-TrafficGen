@@ -1,0 +1,4 @@
+{"arrival_time_ns": 0, "hash_ids": [10, 20], "input_length": 1024, "kv_ready_time_ns": 10240000, "output_length": 2, "prefill_node": 0, "prefill_start_ns": 0, "request_id": "request-00000001", "source_line": 1, "timestamp_ms": "0"}
+{"arrival_time_ns": 0, "hash_ids": [10, 20], "input_length": 1024, "kv_ready_time_ns": 10240000, "output_length": 2, "prefill_node": 1, "prefill_start_ns": 0, "request_id": "request-00000002", "source_line": 2, "timestamp_ms": "0"}
+{"arrival_time_ns": 100000000, "hash_ids": [10, 20, 30, 40], "input_length": 1537, "kv_ready_time_ns": 115370000, "output_length": 1, "prefill_node": 0, "prefill_start_ns": 100000000, "request_id": "request-00000003", "source_line": 3, "timestamp_ms": "100"}
+{"arrival_time_ns": 200000000, "hash_ids": [99, 20], "input_length": 1024, "kv_ready_time_ns": 210240000, "output_length": 1, "prefill_node": 1, "prefill_start_ns": 200000000, "request_id": "request-00000004", "source_line": 4, "timestamp_ms": "200"}
