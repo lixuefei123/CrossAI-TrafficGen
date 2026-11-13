@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from dataclasses import replace
 from pathlib import Path
 
 from .mooncake import generate_workload, read_config
@@ -14,6 +15,7 @@ from .experiments import run_sweep
 from .calibration import evaluate_measurements, verify_kv_storage
 from .migration_replay import generate_migrations, read_migration_config, write_migration_bundle
 from .ns3_export import read_bundle
+from .topology import build_topology, read_topology_config, validate_topology_bundle
 
 
 def main() -> None:
@@ -24,6 +26,10 @@ def main() -> None:
     validate.add_argument("--completions", type=Path)
     migration_validate = commands.add_parser("validate-migrations", help="Validate task/transaction/WR/lookup bijection and exact byte ranges")
     migration_validate.add_argument("--bundle-dir", type=Path, required=True)
+    topology_validate = commands.add_parser("validate-topology", help="Validate the dual-DC graph or generated host/QP mappings")
+    topology_input = topology_validate.add_mutually_exclusive_group(required=True)
+    topology_input.add_argument("--config", type=Path)
+    topology_input.add_argument("--bundle-dir", type=Path)
     for name, description in (
         ("mooncake", "Legacy v1 full KV baseline (no explicit migration task/WR)"),
         ("mooncake-cache", "Legacy v1 cache reference replay (no explicit migration task/WR)"),
@@ -41,6 +47,9 @@ def main() -> None:
             command.add_argument("--cache-config", type=Path, required=True)
         if name == "mooncake-migrate":
             command.add_argument("--migration-config", type=Path, required=True)
+            command.add_argument("--topology-config", type=Path)
+            command.add_argument("--prefill-host-count", type=int)
+            command.add_argument("--decode-host-count", type=int)
         if name == "mooncake-sweep":
             command.add_argument("--spec", type=Path, required=True)
     for name in ("kv-verify", "calibrate"):
@@ -51,11 +60,19 @@ def main() -> None:
             command.add_argument("--measurements", type=Path, required=True)
     args = parser.parse_args()
     try:
+        if args.command == "validate-topology":
+            report = build_topology(read_topology_config(args.config)).summary() if args.config else validate_topology_bundle(args.bundle_dir)
+            if report is None:
+                raise ValueError("bundle has no topology profile")
+            print(json.dumps(report, sort_keys=True))
+            return
         if args.command == "validate-migrations":
             tasks, transactions, lookups = read_bundle(args.bundle_dir)
+            topology_report = validate_topology_bundle(args.bundle_dir, transactions)
             print(json.dumps({"migration_tasks": len(tasks), "logical_transactions": len(transactions),
                               "work_requests": sum(len(tx.wr_list) for tx in transactions),
-                              "lookups": len(lookups), "mapping": "one_to_one", "scope": "descriptors_not_ns3_execution"}))
+                              "lookups": len(lookups), "mapping": "one_to_one", "scope": "descriptors_not_ns3_execution",
+                              **({"topology": topology_report} if topology_report else {})}))
             return
         if args.command == "validate-transactions":
             items = read_transactions(args.transactions)
@@ -85,8 +102,17 @@ def main() -> None:
             return
         config = read_config(args.config)
         if args.command == "mooncake-migrate":
+            topology = None
+            if args.topology_config is not None:
+                topology_config = read_topology_config(args.topology_config)
+                counts = {key: value for key, value in (("active_prefill_hosts", args.prefill_host_count),
+                                                       ("active_decode_hosts", args.decode_host_count)) if value is not None}
+                topology = build_topology(replace(topology_config, **counts))
+                config = topology.bind_inference_config(config)
+            elif args.prefill_host_count is not None or args.decode_host_count is not None:
+                raise ValueError("host-count overrides require --topology-config")
             result = generate_migrations(args.trace, config, read_cache_config(args.cache_config),
-                                         read_migration_config(args.migration_config), args.limit)
+                                         read_migration_config(args.migration_config, topology=topology), args.limit, topology=topology)
             write_migration_bundle(args.output_dir, result)
             print(json.dumps(result[5]["summary"], sort_keys=True))
             return

@@ -39,6 +39,13 @@ pytest
 
 ## Status
 
+The optional [dual-DC 128-host spine-leaf profile](docs/dual-dc-topology.md)
+maps DC1 Hosts 0–127 to Prefill and DC2 Hosts 128–255 to Decode. It supports
+configurable enabled pools, complete Host/ToR/Spine metadata and eight persistent
+QPs registered lazily per actual directed pair. Transaction v2 records and the
+existing adapter/RDMA core are unchanged. Use `--topology-config` with the
+dedicated topology/migration configs; `validate-topology` checks the result.
+
 **For KV migration/STORM integration use `mooncake-migrate` (v2).** It implements
 destination-domain lookup → exact miss blocks → one migration task → one logical
 transaction → WR/SGE slicing → validated lossless export. See the

@@ -1,0 +1,13 @@
+{
+  "profile": "dual_dc_128_spine_leaf_v1",
+  "datacenters": [
+    {"dc_id": "DC1", "host_start": 0, "host_count": 128, "tor_start": 256, "tor_count": 8, "spine_start": 272, "spine_count": 8, "hosts_per_tor": 16},
+    {"dc_id": "DC2", "host_start": 128, "host_count": 128, "tor_start": 264, "tor_count": 8, "spine_start": 280, "spine_count": 8, "hosts_per_tor": 16}
+  ],
+  "active_prefill_hosts": 128,
+  "active_decode_hosts": 128,
+  "selection_policy": "spread_tors",
+  "qps_per_pair": 8,
+  "prefill_host_ids": null,
+  "decode_host_ids": null
+}

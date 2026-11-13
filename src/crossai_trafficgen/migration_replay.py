@@ -18,6 +18,8 @@ from .ns3_export import export_ns3_traffic, lookup_record, transaction_record, v
 from .placement import choose_nodes
 from .transactions import MAX_NODE_ID, MAX_PAYLOAD_BYTES, MAX_TIME_NS
 from .wr_slicer import slice_transaction
+from .qp_pool import PersistentQPPools
+from .topology import validate_topology_traffic
 
 
 @dataclass(frozen=True)
@@ -62,11 +64,20 @@ class MigrationConfig:
             raise ValueError("fanout must select at most one node per destination domain")
 
 
-def read_migration_config(path):
+def read_migration_config(path, *, topology=None):
     data = _json(Path(path).read_text(encoding="utf-8"))
     allowed = set(MigrationConfig.__dataclass_fields__)
-    if not isinstance(data, dict) or set(data) - allowed or allowed - {"fanout_destination_nodes"} - set(data):
+    optional = {"fanout_destination_nodes"}
+    if topology is not None:
+        optional |= {"source_domains", "destination_domains"}
+    if not isinstance(data, dict) or set(data) - allowed or allowed - optional - set(data):
         raise ValueError("missing required or unknown migration configuration fields")
+    if topology is not None:
+        for name, expected in zip(("source_domains", "destination_domains"), topology.domain_maps()):
+            actual = data.get(name, {})
+            if not isinstance(actual, dict) or any(expected.get(node) != domain for node, domain in actual.items()):
+                raise ValueError(f"{name} conflicts with the DC1/DC2 topology")
+            data[name] = expected
     if "fanout_destination_nodes" in data:
         if not isinstance(data["fanout_destination_nodes"], list):
             raise ValueError("fanout_destination_nodes must be an array")
@@ -74,7 +85,9 @@ def read_migration_config(path):
     return MigrationConfig(**data)
 
 
-def generate_migrations(path, config, timing, migration_config, limit=None):
+def generate_migrations(path, config, timing, migration_config, limit=None, *, topology=None):
+    if topology is not None:
+        topology.validate_generator_config(config, migration_config)
     requests = read_requests(path, limit)
     mc = migration_config
     for node in config.prefill_nodes:
@@ -114,7 +127,7 @@ def generate_migrations(path, config, timing, migration_config, limit=None):
             routes.append((index, src, dst, source_domain, destination_domain, blocks))
             heapq.heappush(events, (ready, 1, ordinal, "lookup"))
     active = {}
-    pairs = {}
+    qp_pools = PersistentQPPools(config.qps_per_pair)
     full_bytes = hit_bytes = partial_bytes = 0
     while events:
         now, _, ordinal, event = heapq.heappop(events)
@@ -135,10 +148,10 @@ def generate_migrations(path, config, timing, migration_config, limit=None):
                             "hit_bytes": sum(b.size_bytes for b in lookup.hit_blocks),
                             "migration_task_id": task.migration_task_id if task else None}
             if task is not None:
-                pair = (src, dst)
-                slot = pairs.get(pair, 0) % config.qps_per_pair
-                pairs[pair] = pairs.get(pair, 0) + 1
-                tx = transaction_builder.build(task, src=src, dst=dst, qp_id=f"qp-{src}-{dst}-{slot}", release_time_ns=now)
+                # Only a nonempty migration instantiates this directed pair's
+                # persistent identity pool. No candidate Cartesian product.
+                qp_id = qp_pools.assign(src, dst)
+                tx = transaction_builder.build(task, src=src, dst=dst, qp_id=qp_id, release_time_ns=now)
                 # Logical identity exists before any WR slicing is performed.
                 slice_transaction(tx, max_wr_bytes=mc.max_wr_bytes, max_sge=mc.max_sge)
                 tasks.append(task)
@@ -186,12 +199,20 @@ def generate_migrations(path, config, timing, migration_config, limit=None):
                     "WR sizing/SGE limits are deterministic; changes do not change task/transaction identities or cache lookup.",
                     "remaining_bytes counts uncompleted unique WR bytes; STORM first-TX/RX remaining counters are separate runtime state.",
                 ]}
+    if topology is not None:
+        manifest["topology"] = topology.to_record()
+        manifest["qp_pools"] = qp_pools.records()
+        manifest["topology_validation"] = validate_topology_traffic(topology, transactions, manifest["qp_pools"])
+        manifest["assumptions"].append("Topology config owns active host pools, node/DC maps and 8 QPs per actual pair; inter-DC links remain in the existing adapter.")
     return tasks, transactions, lookups, records, route_records, manifest, {d: c.summary() for d, c in caches.items()}
 
 
 def write_migration_bundle(directory, result):
     tasks, transactions, lookups, records, routes, manifest, caches = result
     validate_migrations(tasks, transactions, lookups, initial=True)
+    if "topology" in manifest:
+        from .topology import topology_from_record
+        validate_topology_traffic(topology_from_record(manifest["topology"]), transactions, manifest["qp_pools"])
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=False)
     write_jsonl(directory / "migration_tasks.jsonl", (asdict(task) for task in tasks))
@@ -202,3 +223,6 @@ def write_migration_bundle(directory, result):
     write_jsonl(directory / "routes.jsonl", routes)
     (directory / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
     (directory / "cache_report.json").write_text(json.dumps(caches, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    if "topology" in manifest:
+        (directory / "topology.json").write_text(json.dumps(manifest["topology"], indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        (directory / "qp_pools.json").write_text(json.dumps(manifest["qp_pools"], indent=2, sort_keys=True) + "\n", encoding="utf-8")
