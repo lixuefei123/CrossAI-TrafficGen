@@ -406,3 +406,44 @@ def test_wr_sizing_cannot_change_tasks_transactions_or_cache_decisions():
     assert [(tx.transaction_id,tx.migration_task_id,tx.total_bytes) for tx in small[1]] == [
         (tx.transaction_id,tx.migration_task_id,tx.total_bytes) for tx in large[1]]
     assert sum(len(tx.wr_list) for tx in small[1]) > sum(len(tx.wr_list) for tx in large[1])
+
+
+def test_grouped_wr_accounting_at_dag_submission_boundary():
+    from crossai_trafficgen.flow_dag import FlowDAG, FlowState
+    from crossai_trafficgen.transactions import Transaction
+
+    cache = DomainPrefixCache("b", 0)
+    groups = {
+        tx.transaction_id: tx
+        for tx in (tx_for(task_for(cache.lookup(name, "a", blocks(name))), size=256)
+                   for name in ("first", "second", "dependent"))
+    }
+    first, second, dependent = groups
+    dag = FlowDAG(Transaction(key, tx.src, tx.dst, tx.qp_id, tx.total_bytes, 0,
+                              dependencies=(first,) if key == dependent else ())
+                  for key, tx in groups.items())
+    admitted = []
+
+    def enqueue(group):
+        admitted.append(group)
+        return True
+
+    for key in dag.ready(0):
+        dag.submit(key, 0, enqueue)
+    assert [group.transaction_id for group in admitted] == [first, second]
+    assert all(group.qp_id == "q" for group in admitted)
+    # Model the consumer's logical FIFO view at the boundary.
+    assert len(admitted[1:]) == 1
+    head = groups[admitted[0].transaction_id]
+    assert len(head.wr_list) > 1
+    assert {wr.transaction_id for wr in head.wr_list} == {first}
+    wr = head.wr_list[0]
+    head.complete_wr(wr.wr_id)
+    assert head.remaining_bytes == head.total_bytes - wr.unique_payload_bytes
+    assert head.complete_wr(wr.wr_id) == 0
+    assert dag.state(dependent) == FlowState.WAITING
+    for wr in head.wr_list[1:]:
+        head.complete_wr(wr.wr_id)
+    assert head.remaining_bytes == 0
+    assert dag.receiver_completed(first, unique_received_bytes=head.total_bytes) == (dependent,)
+    assert dag.state(second) == FlowState.IN_FLIGHT

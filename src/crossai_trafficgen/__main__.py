@@ -1,12 +1,14 @@
 """Command-line workload generation; no external runtime dependencies."""
 
 import argparse
+import csv
 import json
 from dataclasses import replace
 from pathlib import Path
 
 from .mooncake import generate_workload, read_config
 from .transactions import read_transactions, write_transactions
+from .simccl import build_allreduce_transactions
 from .completions import read_completions, validate_completions
 from .cache_replay import replay_cache
 from .kv_cache import read_cache_config, trace_statistics
@@ -24,6 +26,12 @@ def main() -> None:
     validate = commands.add_parser("validate-transactions", help="Validate frozen v1 input and optional completed-run log")
     validate.add_argument("--transactions", type=Path, required=True)
     validate.add_argument("--completions", type=Path)
+    simccl = commands.add_parser("simccl-allreduce", help="Convert one official SimCCL AllReduce CSV into a transaction DAG")
+    simccl.add_argument("--flow-model", type=Path, required=True)
+    simccl.add_argument("--collective-id", required=True)
+    simccl.add_argument("--output-dir", type=Path, required=True)
+    simccl.add_argument("--release-time-ns", type=int, default=0)
+    simccl.add_argument("--rank-map", type=Path, help="JSON object mapping rank IDs to transport endpoint IDs")
     migration_validate = commands.add_parser("validate-migrations", help="Validate task/transaction/WR/lookup bijection and exact byte ranges")
     migration_validate.add_argument("--bundle-dir", type=Path, required=True)
     topology_validate = commands.add_parser("validate-topology", help="Validate the dual-DC graph or generated host/QP mappings")
@@ -84,6 +92,21 @@ def main() -> None:
             return
         if args.output_dir.exists():
             raise ValueError("output directory already exists; choose a new directory")
+        if args.command == "simccl-allreduce":
+            rank_map = None
+            if args.rank_map:
+                mapping = json.loads(args.rank_map.read_text(encoding="utf-8"))
+                if not isinstance(mapping, dict):
+                    raise ValueError("rank map must be a JSON object")
+                rank_map = {int(rank): endpoint for rank, endpoint in mapping.items()}
+            transactions = build_allreduce_transactions(
+                args.flow_model, args.collective_id, rank_map=rank_map, release_time_ns=args.release_time_ns,
+            )
+            args.output_dir.mkdir(parents=True, exist_ok=False)
+            write_transactions(args.output_dir / "transactions.jsonl", transactions)
+            print(json.dumps({"transactions": len(transactions),
+                              "roots": sum(not item.dependencies for item in transactions)}))
+            return
         if args.command in ("kv-verify", "calibrate"):
             config = read_config(args.config)
             report = verify_kv_storage(config.model) if args.command == "kv-verify" else evaluate_measurements(args.measurements, config)
@@ -139,7 +162,7 @@ def main() -> None:
             (args.output_dir / "cache_report.json").write_text(
                 json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8",
             )
-    except (OSError, ValueError, TypeError) as error:
+    except (OSError, ValueError, TypeError, csv.Error) as error:
         parser.exit(2, f"error: {error}\n")
     print(json.dumps(manifest["summary"], sort_keys=True))
 
