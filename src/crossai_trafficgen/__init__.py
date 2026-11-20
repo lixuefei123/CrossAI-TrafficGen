@@ -8,6 +8,17 @@ __all__ += ["Transaction", "read_transactions", "validate_workload", "write_tran
 
 from .migration import MigrationTask, MigrationTaskBuilder, StormLogicalTransaction, TransactionBuilder
 from .wr_slicer import SGE, WorkRequest, slice_transaction
+from .wr_slicing import (
+    Schema3Transaction,
+    Schema3WorkRequest,
+    read_schema3_jsonl,
+    slice_logical_transaction,
+    slice_logical_transactions,
+    validate_schema3_workload,
+    write_schema3_jsonl,
+)
 
 __all__ += ["MigrationTask", "MigrationTaskBuilder", "StormLogicalTransaction", "TransactionBuilder",
-            "SGE", "WorkRequest", "slice_transaction"]
+            "SGE", "WorkRequest", "slice_transaction", "Schema3Transaction", "Schema3WorkRequest",
+            "read_schema3_jsonl", "slice_logical_transaction", "slice_logical_transactions",
+            "validate_schema3_workload", "write_schema3_jsonl"]

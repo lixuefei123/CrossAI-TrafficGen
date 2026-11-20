@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import hashlib
 import json
 from dataclasses import replace
 from pathlib import Path
@@ -18,6 +19,8 @@ from .calibration import evaluate_measurements, verify_kv_storage
 from .migration_replay import generate_migrations, read_migration_config, write_migration_bundle
 from .ns3_export import read_bundle
 from .topology import build_topology, read_topology_config, validate_topology_bundle
+from .wr_slicing import write_schema3_jsonl
+from .wr_slicing import write_schema3_jsonl
 
 
 def main() -> None:
@@ -38,6 +41,12 @@ def main() -> None:
     topology_input = topology_validate.add_mutually_exclusive_group(required=True)
     topology_input.add_argument("--config", type=Path)
     topology_input.add_argument("--bundle-dir", type=Path)
+    slicing = commands.add_parser("slice-transactions", help="Emit generic Schema-3 WR-sliced logical transactions")
+    slicing.add_argument("--transactions", type=Path, required=True, help="Schema-1 JSONL input")
+    slicing.add_argument("--output", type=Path, required=True, help="Schema-3 JSONL output")
+    slicing.add_argument("--manifest", type=Path, required=True)
+    slicing.add_argument("--max-wr-bytes", type=int)
+    slicing.add_argument("--disable-wr-slicing", action="store_true")
     for name, description in (
         ("mooncake", "Legacy v1 full KV baseline (no explicit migration task/WR)"),
         ("mooncake-cache", "Legacy v1 cache reference replay (no explicit migration task/WR)"),
@@ -81,6 +90,18 @@ def main() -> None:
                               "work_requests": sum(len(tx.wr_list) for tx in transactions),
                               "lookups": len(lookups), "mapping": "one_to_one", "scope": "descriptors_not_ns3_execution",
                               **({"topology": topology_report} if topology_report else {})}))
+            return
+        if args.command == "slice-transactions":
+            source = read_transactions(args.transactions)
+            manifest = write_schema3_jsonl(
+                args.output,
+                source,
+                max_wr_bytes=args.max_wr_bytes,
+                slicing_enabled=not args.disable_wr_slicing,
+                input_sha256=hashlib.sha256(args.transactions.read_bytes()).hexdigest(),
+                manifest_path=args.manifest,
+            )
+            print(json.dumps(manifest, sort_keys=True))
             return
         if args.command == "validate-transactions":
             items = read_transactions(args.transactions)
